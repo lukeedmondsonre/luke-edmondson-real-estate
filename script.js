@@ -113,6 +113,24 @@ document.addEventListener('DOMContentLoaded', () => {
     }, { passive: true });
   }
 
+  // ============ SPAM BLOCKLIST (Dec 2026) ============
+  // Submissions matching these phone numbers or emails look successful to the
+  // sender but are never sent. Add numbers as digits only (no punctuation).
+  var BLOCKED_PHONES = ['6615254368', '9154551139'];
+  var BLOCKED_EMAILS = ['shortscott11@outlook.com', 'walkerjohn34@outlook.com', 'gilbertbonni@outlook.com'];
+  function isBlockedSubmission(form) {
+    var fd = new FormData(form);
+    var blocked = false;
+    fd.forEach(function (v, k) {
+      if (typeof v !== 'string') return;
+      var digits = v.replace(/\D/g, '');
+      if (digits.length === 11 && digits.charAt(0) === '1') digits = digits.slice(1);
+      if (BLOCKED_PHONES.indexOf(digits) !== -1) blocked = true;
+      if (BLOCKED_EMAILS.indexOf(v.trim().toLowerCase()) !== -1) blocked = true;
+    });
+    return blocked;
+  }
+
   // ============ CONTACT FORM (Formspree) ============
   const cForm = document.getElementById('contact-form');
   if (cForm) {
@@ -122,6 +140,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const origText = btn.textContent;
       btn.textContent = 'Sending...';
       btn.disabled = true;
+      if (isBlockedSubmission(cForm)) {
+        const succB = document.getElementById('form-success');
+        if (succB) succB.style.display = 'block';
+        cForm.reset();
+        btn.textContent = '✓ Message Sent!';
+        return;
+      }
       try {
         const res = await fetch(cForm.action, {
           method: 'POST',
@@ -202,6 +227,14 @@ document.addEventListener('DOMContentLoaded', () => {
       var btn = form.querySelector('button[type="submit"]');
       var orig = btn ? btn.textContent : '';
       if (btn) { btn.textContent = 'Sending...'; btn.disabled = true; }
+      if (isBlockedSubmission(form)) {
+        var okB = form.querySelector('.lc-ok');
+        if (okB) okB.classList.add('lc-show');
+        form.reset();
+        form.querySelectorAll('.lc-step').forEach(function (s) { s.style.display = 'none'; });
+        if (btn) btn.textContent = '✓ Sent';
+        return;
+      }
       try {
         var res = await fetch(form.action, {
           method: 'POST',
