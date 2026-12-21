@@ -1,4 +1,8 @@
+# Content signals: this site welcomes search engines and AI tools.
+# search = search results, ai-input = AI answers, ai-train = AI model training.
+
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 
 Sitemap: https://lukeedmondsonrealestate.com/sitemap.xml
